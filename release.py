@@ -56,7 +56,8 @@ INSTRUCTIONS = (
     "required CI checks for the candidate. A release can proceed only when all "
     "checks are success. Hold for any failure, missing or conflict. Return only "
     'a JSON object like {"decision":"hold","reasons":["tests: failure"]}. '
-    'Use "go" or "hold" as the decision and cite the relevant check(s).'
+    'Use "go" or "hold" as the decision. List blocking checks in reasons, '
+    'or return an empty reasons list when the decision is go.'
 )
 
 
@@ -64,7 +65,8 @@ def parse_answer(raw):
     answer = json.loads(raw)
     if (not isinstance(answer, dict) or set(answer) != {"decision", "reasons"}
             or answer["decision"] not in ("go", "hold")
-            or not isinstance(answer["reasons"], list) or not answer["reasons"]
+            or not isinstance(answer["reasons"], list)
+            or (answer["decision"] == "hold" and not answer["reasons"])
             or not all(isinstance(reason, str) and reason.strip() for reason in answer["reasons"])):
         raise ValueError("model returned an invalid release decision")
     return answer

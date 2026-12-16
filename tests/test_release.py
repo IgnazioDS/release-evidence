@@ -29,8 +29,9 @@ class AgentTests(unittest.TestCase):
     def test_response_validation(self):
         decision = {"decision": "hold", "reasons": ["Tests failed"]}
         self.assertEqual(app.parse_answer(json.dumps(decision)), decision)
+        self.assertEqual(app.parse_answer('{"decision":"go","reasons":[]}')["decision"], "go")
         for invalid in ("", "[]", "false", '{"decision":"go"}', '{"decision":"maybe","reasons":["x"]}',
-                        '{"decision":"go","reasons":[" "]}'):
+                        '{"decision":"go","reasons":[" "]}', '{"decision":"hold","reasons":[]}'):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 app.parse_answer(invalid)
 
